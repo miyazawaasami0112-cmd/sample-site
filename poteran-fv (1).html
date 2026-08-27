@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PORTERAN | SNSを、ブランドの資産へ。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500;600;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:      #FFFFFF;
+    --ink:        #15140F;
+    --gray:       #8A8782;
+    --gray-soft:  #C9C6BF;
+    --gold:       #B99A50;
+    --gold-soft:  #E3D3AA;
+    --bg-warm:    #FAF9F5;
+    --line:       #E7E4DC;
+
+    --f-serif-jp: 'Shippori Mincho', serif;
+    --f-serif-en: 'Cormorant Garamond', serif;
+    --f-sans-jp:  'Zen Kaku Gothic New', sans-serif;
+
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg-warm);
+    color: var(--ink);
+    font-family: var(--f-sans-jp);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--gold); color:var(--white); }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; }
+
+  /* ================= LOADER (the one moment of dark contrast) ================= */
+  .loader{
+    position:fixed; inset:0; z-index:200;
+    background:var(--ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .loader__mark{
+    font-family:var(--f-serif-en); font-weight:300; font-size:clamp(28px,4vw,42px);
+    letter-spacing:0.5em; color:var(--white); text-indent:0.5em; opacity:0;
+  }
+  .loader__rule{ width:0; height:1px; background:var(--gold); margin-top:28px; }
+  .loader__count{
+    position:absolute; bottom:48px; right:48px;
+    font-family:var(--f-serif-en); font-size:13px; letter-spacing:0.15em;
+    color:var(--gray-soft); font-variant-numeric: tabular-nums;
+  }
+  .loader__panel{ position:fixed; top:0; bottom:0; width:50%; z-index:199; background:var(--ink); }
+  .loader__panel.--left{ left:0; }
+  .loader__panel.--right{ right:0; z-index:198; }
+  .loader__panel::after{
+    content:''; position:absolute; top:0; bottom:0; width:1px; background:rgba(195,171,96,.5);
+  }
+  .loader__panel.--left::after{ right:0; }
+  .loader__panel.--right::after{ left:0; }
+
+  @media (max-width:640px){ .loader__count{ bottom:28px; right:28px; } }
+
+  /* ================= HERO — full screen, but light not black ================= */
+  .hero{
+    position:relative;
+    width:100%;
+    height:100svh;
+    min-height:600px;
+    overflow:hidden;
+    background:var(--bg-warm);
+  }
+
+  .hero__media{
+    position:absolute; inset:0;
+    overflow:hidden;
+  }
+  .hero__media img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    transform:scale(1.16);
+    filter: grayscale(0.55) contrast(0.92) brightness(1.28) saturate(0.55);
+  }
+  /* light wash — pulls the horizon toward white, echoing the "world opening up" feeling */
+  .hero__media::after{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      radial-gradient(120% 90% at 18% 55%, rgba(250,249,245,.15) 0%, rgba(250,249,245,0) 55%),
+      linear-gradient(90deg, var(--bg-warm) 0%, rgba(250,249,245,.78) 20%, rgba(250,249,245,.3) 42%, rgba(250,249,245,.18) 60%, rgba(250,249,245,.4) 100%),
+      linear-gradient(0deg, rgba(250,249,245,.6) 0%, rgba(250,249,245,0) 32%);
+  }
+
+  .hero__frame{
+    position:absolute; inset:20px; z-index:9;
+    border:1px solid rgba(21,20,15,.14);
+    pointer-events:none;
+  }
+  @media (max-width:640px){ .hero__frame{ inset:12px; } }
+
+  .hero__sprint{
+    position:absolute; top:36%; left:0;
+    width:14%; height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold) 60%, var(--gold));
+    z-index:15; transform:translateX(-20%); opacity:0; pointer-events:none;
+  }
+
+  .hero__nav{
+    position:absolute; top:0; left:0; right:0; z-index:10;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 34px clamp(20px,5vw,64px) 0;
+    opacity:0;
+  }
+  .hero__logo{
+    font-family:var(--f-serif-en); font-weight:400; font-size:16px;
+    letter-spacing:0.42em; text-indent:0.42em; color:var(--ink);
+  }
+  .hero__cta{
+    display:inline-flex; align-items:center; gap:10px;
+    border:1px solid var(--ink);
+    color:var(--ink); font-size:12px; letter-spacing:0.12em;
+    padding:12px 22px; border-radius:999px; background:transparent; cursor:pointer;
+    transition: border-color .5s var(--ease), background-color .5s var(--ease), color .5s var(--ease);
+    white-space:nowrap;
+  }
+  .hero__cta:hover{ border-color:var(--gold); background:var(--gold); color:var(--white); }
+
+  .hero__eyebrow{
+    position:absolute; top:132px; left:clamp(20px,5vw,64px); z-index:10;
+    display:flex; align-items:center; gap:14px;
+    color:var(--gold); font-size:11px; letter-spacing:0.28em; overflow:hidden;
+  }
+  .hero__eyebrow span{ display:inline-block; transform:translateY(120%); }
+  .hero__eyebrow-line{ width:0; height:1px; background:var(--gold); }
+
+  .hero__body{
+    position:absolute;
+    left:clamp(20px,5vw,64px);
+    bottom:clamp(110px,17vh,180px);
+    z-index:10;
+    max-width:760px;
+  }
+  .hero__headline{
+    font-family:var(--f-serif-jp); font-weight:600; color:var(--ink);
+    font-size:clamp(26px, 4.4vw, 54px);
+    line-height:1.5; letter-spacing:0.02em;
+  }
+  .hero__headline .line{ display:block; overflow:hidden; padding-bottom:0.1em; }
+  .hero__headline .line span{ display:inline-block; transform:translateY(105%); }
+  .hero__headline .accent{ color:var(--gold); }
+
+  .hero__lead{
+    margin-top:22px;
+    font-family:var(--f-sans-jp); font-weight:400; color:var(--ink);
+    font-size:clamp(13px, 1.5vw, 16px);
+    line-height:1.9; letter-spacing:0.03em;
+  }
+  .hero__lead .lead-line{ display:block; overflow:hidden; padding-bottom:0.05em; }
+  .hero__lead .lead-line span{ display:inline-block; transform:translateY(115%); }
+
+  .hero__sub{ margin-top:24px; display:flex; align-items:center; gap:16px; opacity:0; }
+  .hero__sub-rule{ width:40px; height:1px; background:var(--gold); }
+  .hero__sub-text{
+    font-family:var(--f-serif-en); font-style:italic;
+    font-size:clamp(13px,1.4vw,16px); letter-spacing:0.03em; color:var(--gray);
+  }
+
+  .hero__scroll{
+    position:absolute; right:clamp(20px,5vw,64px); bottom:44px; z-index:10;
+    display:flex; flex-direction:column; align-items:center; gap:14px; opacity:0;
+  }
+  .hero__scroll-label{
+    writing-mode:vertical-rl;
+    font-family:var(--f-serif-en); font-size:11px; letter-spacing:0.3em; color:var(--gray);
+  }
+  .hero__scroll-track{ position:relative; width:1px; height:64px; background:var(--line); overflow:hidden; }
+  .hero__scroll-dot{ position:absolute; left:0; top:-30%; width:1px; height:30%; background:var(--gold); animation: scrollDrop 2.2s var(--ease) infinite; }
+  @keyframes scrollDrop{ 0%{ top:-30%; } 60%{ top:100%; } 100%{ top:100%; } }
+
+  @media (max-width:640px){
+    .hero__body{ bottom:110px; max-width:88%; }
+    .hero__scroll-label{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="loader__mark">PORTERAN</div>
+    <div class="loader__rule" id="loaderRule"></div>
+    <div class="loader__count" id="loaderCount">00</div>
+  </div>
+  <div class="loader__panel --left" id="panelLeft"></div>
+  <div class="loader__panel --right" id="panelRight"></div>
+
+  <!-- HERO / FIRST VIEW — full screen -->
+  <section class="hero" id="hero">
+    <div class="hero__media">
+      <img src="https://picsum.photos/seed/poteran-horizon/1800/1200" alt="" id="heroImg">
+    </div>
+    <div class="hero__frame"></div>
+    <div class="hero__sprint" id="heroSprint"></div>
+
+    <nav class="hero__nav" id="heroNav">
+      <div class="hero__logo">PORTERAN</div>
+      <button class="hero__cta">無料相談はこちら</button>
+    </nav>
+
+    <div class="hero__eyebrow" id="heroEyebrow">
+      <span class="hero__eyebrow-line" id="eyebrowLine"></span>
+      <span style="overflow:hidden; display:inline-block;"><span id="eyebrowText">SNS BRANDING & CONSULTING</span></span>
+    </div>
+
+    <div class="hero__body">
+      <h1 class="hero__headline" id="headline">
+        <span class="line"><span class="accent">「価値はあるのに、届かない」</span></span>
+        <span class="line"><span>を終わらせる。</span></span>
+      </h1>
+      <p class="hero__lead" id="heroLead">
+        <span class="lead-line"><span>一貫した印象設計と戦略的導線で、</span></span>
+        <span class="lead-line"><span>理想の顧客に価値で選ばれる事業へ。</span></span>
+      </p>
+      <div class="hero__sub" id="heroSub">
+        <span class="hero__sub-rule"></span>
+        <span class="hero__sub-text">Design that lets your value be seen.</span>
+      </div>
+    </div>
+
+    <div class="hero__scroll" id="heroScroll">
+      <div class="hero__scroll-track"><div class="hero__scroll-dot"></div></div>
+      <span class="hero__scroll-label">SCROLL</span>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function splitToChars(el){
+      const text = el.textContent;
+      el.innerHTML = '';
+      [...text].forEach(ch=>{
+        const s = document.createElement('span');
+        s.style.display = 'inline-block';
+        s.style.transform = 'translateY(120%)';
+        s.textContent = ch === ' ' ? '\u00A0' : ch;
+        el.appendChild(s);
+      });
+      return el.querySelectorAll('span');
+    }
+    const eyebrowChars = splitToChars(document.getElementById('eyebrowText'));
+
+    if(reduceMotion){
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('panelLeft').style.display = 'none';
+      document.getElementById('panelRight').style.display = 'none';
+      gsap.set(['#heroNav','.hero__headline .line span','.hero__lead .lead-line span','#heroSub','#heroScroll', ...eyebrowChars,'#eyebrowLine'], {opacity:1, y:0, x:0, scaleX:1});
+    } else {
+      const tl = gsap.timeline({ defaults:{ ease:'power3.out' } });
+      const countEl = document.getElementById('loaderCount');
+      let counter = { val:0 };
+
+      tl.to(document.querySelector('.loader__mark'), { opacity:1, duration:.8 }, 0)
+        .to('#loaderRule', { width:120, duration:.9, ease:'power2.out' }, .2)
+        .to(counter, {
+          val:100, duration:1.6, ease:'power1.inOut',
+          onUpdate: ()=> countEl.textContent = String(Math.floor(counter.val)).padStart(2,'0')
+        }, .3)
+
+        // doors split open, left/right (Porte)
+        .to('#loader', { autoAlpha:0, duration:.4 }, 1.9)
+        .to('#panelLeft', { xPercent:-100, duration:1.15, ease:'power4.inOut' }, 2.0)
+        .to('#panelRight', { xPercent:100, duration:1.15, ease:'power4.inOut' }, 2.0)
+
+        // a fast streak dashes through the opening (Ran)
+        .fromTo('#heroSprint', { opacity:1, xPercent:-20 }, { xPercent:820, opacity:0, duration:.55, ease:'power1.in' }, 2.15)
+
+        // hero reveal
+        .to('#heroNav', { opacity:1, y:0, duration:.9 }, 2.35)
+        .to('#eyebrowLine', { width:32, duration:.7, ease:'power2.out' }, 2.55)
+        .to(eyebrowChars, { y:0, duration:.5, stagger:.02 }, 2.65)
+        .to('.hero__headline .line:nth-child(1) span', { y:0, duration:1, ease:'power4.out' }, 2.7)
+        .to('.hero__headline .line:nth-child(2) span', { y:0, duration:1, ease:'power4.out', stagger:.05 }, 2.85)
+        .to('.hero__lead .lead-line span', { y:0, duration:.9, ease:'power3.out', stagger:.08 }, 3.25)
+        .to('#heroSub', { opacity:1, duration:.8 }, 3.75)
+        .to('#heroScroll', { opacity:1, duration:.8 }, 3.9)
+        // image settles with a touch of overshoot — the leap landing (Élan)
+        .fromTo('.hero__media img', { scale:1.2 }, { scale:1.06, duration:1.5, ease:'back.out(1.2)' }, 2.15)
+        .to('.hero__media img', { scale:1.02, duration:1.6, ease:'power2.out' }, 3.4);
+    }
+
+    // subtle parallax on hero image (mouse)
+    const media = document.querySelector('.hero__media img');
+    if(!reduceMotion && window.matchMedia('(hover:hover)').matches){
+      window.addEventListener('mousemove', (e)=>{
+        const x = (e.clientX / window.innerWidth - 0.5) * 14;
+        const y = (e.clientY / window.innerHeight - 0.5) * 14;
+        gsap.to(media, { x, y, duration:1.2, ease:'power2.out' });
+      });
+    }
+
+    // nav fade on scroll
+    window.addEventListener('scroll', ()=>{
+      const y = window.scrollY;
+      gsap.to('#hero', { opacity: Math.max(1 - y/700, 0), duration:.2 });
+    });
+  </script>
+</body>
+</html>
